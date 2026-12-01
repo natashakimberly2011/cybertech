@@ -16,17 +16,21 @@ export default function SignInScreen() {
 
   const handleSignIn = async () => {
     setFormError(null);
-    const { error } = await signIn.password({ emailAddress: email, password });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signIn.password({ emailAddress: email, password });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    if (signIn.status === 'complete') {
-      await signIn.finalize();
-      // The (auth) layout redirects to /home once the session becomes active.
-    } else {
-      setFormError("That didn't work. Please check your details and try again.");
+      if (signIn.status === 'complete') {
+        await signIn.finalize();
+        // The (auth) layout redirects to /home once the session becomes active.
+      } else {
+        setFormError("That didn't work. Please check your details and try again.");
+      }
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
     }
   };
 

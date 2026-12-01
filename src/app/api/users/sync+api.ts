@@ -7,11 +7,15 @@ export async function POST(request: Request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const user = await prisma.user.upsert({
-    where: { clerkId },
-    update: {},
-    create: { clerkId },
-  });
+  try {
+    const user = await prisma.user.upsert({
+      where: { clerkId },
+      update: {},
+      create: { clerkId },
+    });
 
-  return Response.json({ id: user.id });
+    return Response.json({ id: user.id });
+  } catch {
+    return Response.json({ error: 'Something went wrong. Please try again.' }, { status: 503 });
+  }
 }

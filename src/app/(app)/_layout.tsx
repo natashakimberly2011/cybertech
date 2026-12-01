@@ -2,6 +2,8 @@ import { useAuth } from '@clerk/expo';
 import { Redirect, Slot } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
+import { apiUrl } from '@/lib/api';
+
 export default function AppLayout() {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const hasSynced = useRef(false);
@@ -13,7 +15,7 @@ export default function AppLayout() {
     (async () => {
       try {
         const token = await getToken();
-        await fetch('/api/users/sync', {
+        await fetch(apiUrl('/api/users/sync'), {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}` },
         });

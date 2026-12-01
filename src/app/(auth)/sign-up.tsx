@@ -18,34 +18,42 @@ export default function SignUpScreen() {
 
   const handleSignUp = async () => {
     setFormError(null);
-    const { error } = await signUp.password({ emailAddress: email, password });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signUp.password({ emailAddress: email, password });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    const { error: codeError } = await signUp.verifications.sendEmailCode();
-    if (codeError) {
-      setFormError(codeError.longMessage ?? codeError.message);
-      return;
-    }
+      const { error: codeError } = await signUp.verifications.sendEmailCode();
+      if (codeError) {
+        setFormError(codeError.longMessage ?? codeError.message);
+        return;
+      }
 
-    setStep('verify');
+      setStep('verify');
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
+    }
   };
 
   const handleVerify = async () => {
     setFormError(null);
-    const { error } = await signUp.verifications.verifyEmailCode({ code });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signUp.verifications.verifyEmailCode({ code });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    if (signUp.status === 'complete') {
-      await signUp.finalize();
-      // The (auth) layout redirects to /home once the session becomes active.
-    } else {
-      setFormError("That didn't work. Please check the code and try again.");
+      if (signUp.status === 'complete') {
+        await signUp.finalize();
+        // The (auth) layout redirects to /home once the session becomes active.
+      } else {
+        setFormError("That didn't work. Please check the code and try again.");
+      }
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
     }
   };
 

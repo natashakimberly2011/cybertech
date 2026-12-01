@@ -7,6 +7,15 @@ import { colors, fontSizes, radius, spacing } from '@/theme';
 export default function HomeScreen() {
   const { signOut } = useAuth();
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } catch {
+      // Sign-out failing to reach the server isn't worth blocking the
+      // learner on; Clerk's local session state is already cleared.
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Welcome</Text>
@@ -25,7 +34,7 @@ export default function HomeScreen() {
         accessibilityLabel="Sign out"
         accessibilityRole="button"
         style={styles.signOutButton}
-        onPress={() => signOut()}
+        onPress={handleSignOut}
       >
         <Text style={styles.signOutText}>Sign out</Text>
       </Pressable>

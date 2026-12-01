@@ -9,6 +9,7 @@ import { ChatErrorBanner } from '@/components/chat/chat-error-banner';
 import { ChatInputBar } from '@/components/chat/chat-input-bar';
 import { TypingIndicator } from '@/components/chat/typing-indicator';
 import type { ChatMessage } from '@/components/chat/types';
+import { apiUrl } from '@/lib/api';
 import { colors, spacing } from '@/theme';
 
 const INITIAL_MESSAGE: ChatMessage = {
@@ -44,7 +45,7 @@ export default function ChatScreen() {
 
       try {
         const token = await getToken();
-        const response = await fetch('/api/chat', {
+        const response = await fetch(apiUrl('/api/chat'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
           body: JSON.stringify({

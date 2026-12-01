@@ -20,49 +20,61 @@ export default function ForgotPasswordScreen() {
 
   const handleSendCode = async () => {
     setFormError(null);
-    const { error } = await signIn.create({ identifier: email });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signIn.create({ identifier: email });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    const { error: codeError } = await signIn.resetPasswordEmailCode.sendCode();
-    if (codeError) {
-      setFormError(codeError.longMessage ?? codeError.message);
-      return;
-    }
+      const { error: codeError } = await signIn.resetPasswordEmailCode.sendCode();
+      if (codeError) {
+        setFormError(codeError.longMessage ?? codeError.message);
+        return;
+      }
 
-    setStep('code');
+      setStep('code');
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
+    }
   };
 
   const handleVerifyCode = async () => {
     setFormError(null);
-    const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    if (signIn.status === 'needs_new_password') {
-      setStep('password');
-    } else {
-      setFormError("That didn't work. Please check the code and try again.");
+      if (signIn.status === 'needs_new_password') {
+        setStep('password');
+      } else {
+        setFormError("That didn't work. Please check the code and try again.");
+      }
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
     }
   };
 
   const handleSubmitPassword = async () => {
     setFormError(null);
-    const { error } = await signIn.resetPasswordEmailCode.submitPassword({ password: newPassword });
-    if (error) {
-      setFormError(error.longMessage ?? error.message);
-      return;
-    }
+    try {
+      const { error } = await signIn.resetPasswordEmailCode.submitPassword({ password: newPassword });
+      if (error) {
+        setFormError(error.longMessage ?? error.message);
+        return;
+      }
 
-    if (signIn.status === 'complete') {
-      await signIn.finalize();
-      // The (auth) layout redirects to /home once the session becomes active.
-    } else {
-      setFormError("That didn't work. Please try again.");
+      if (signIn.status === 'complete') {
+        await signIn.finalize();
+        // The (auth) layout redirects to /home once the session becomes active.
+      } else {
+        setFormError("That didn't work. Please try again.");
+      }
+    } catch {
+      setFormError("We couldn't reach the server. Please check your connection and try again.");
     }
   };
 
